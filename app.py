@@ -322,9 +322,14 @@ def main():
                    "coordenadas y no aparecen en el mapa.")
 
     with tabla:
-        st.dataframe(df, hide_index=True)
+        region = st.selectbox(
+            "Región que quieres ver y descargar",
+            ["Todas"] + sorted(df["region"].unique()))
+        vista = df if region == "Todas" else df[df["region"] == region]
+        st.write(f"**{numero(len(vista))} sistemas** en la tabla.")
+        st.dataframe(vista, hide_index=True)
         st.download_button("Descargar estos datos (CSV)",
-                           df.to_csv(index=False).encode("utf-8-sig"),
+                           vista.to_csv(index=False).encode("utf-8-sig"),
                            "agua_potable_rural.csv", "text/csv")
 
     with acerca:
