@@ -269,7 +269,7 @@ def main():
         st.stop()
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Sistemas", numero(len(df)))
+    c1.metric("Cantidad de sistemas", numero(len(df)))
     c2.metric("Arranques", numero(df["arranques"].sum()))
     c3.metric("Beneficiarios estimados", numero(df["beneficiarios"].sum()))
     c4.metric("Mediana de arranques", numero(df["arranques"].median()))
@@ -279,8 +279,8 @@ def main():
 
     with regiones:
         opciones = {
-            "Beneficiarios estimados": "beneficiarios",
             "Cantidad de sistemas": "sistemas",
+            "Beneficiarios estimados": "beneficiarios",
             "Mediana de arranques por sistema": "mediana_arranques",
         }
         elegido = st.radio("¿Qué quieres comparar?", list(opciones), horizontal=True)
