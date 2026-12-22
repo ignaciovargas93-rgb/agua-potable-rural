@@ -180,12 +180,12 @@ def grafico_barras_h(serie, titulo, decimales=0):
     return fig
 
 
-def grafico_decadas(serie):
+def grafico_decadas(serie, titulo="Sistemas según década de puesta en marcha"):
     fig, ax = plt.subplots(figsize=(7, 3.6))
     barras = ax.bar([f"{d}s" for d in serie.index], serie.values,
                     color=AZUL, width=0.65)
     ax.bar_label(barras, [numero(v) for v in serie.values], padding=3, color=GRIS)
-    ax.set_title("Sistemas según década de puesta en marcha",
+    ax.set_title(titulo,
                  loc="left", fontsize=11, fontweight="bold")
     ax.set_yticks([])
     ax.margins(y=0.12)
@@ -293,6 +293,9 @@ def main():
                  f"**{numero(participacion_mayores(df), 1)} %** de los arranques.")
         st.pyplot(grafico_barras_h(df["administracion"].value_counts(),
                                    "Sistemas según quién los administra"))
+        st.pyplot(grafico_barras_h(
+            df.groupby("administracion")["arranques"].median(),
+            "Mediana de arranques según quién los administra"))
 
     with historia:
         decadas = sistemas_por_decada(df)
@@ -300,6 +303,11 @@ def main():
             st.info("Los sistemas elegidos no informan año de puesta en marcha.")
         else:
             st.pyplot(grafico_decadas(decadas))
+            con_anio = df.dropna(subset=["anio"])
+            decada = (con_anio["anio"] // 10 * 10).astype(int)
+            st.pyplot(grafico_decadas(
+                con_anio.groupby(decada)["arranques"].median(),
+                "Mediana de arranques según década de puesta en marcha"))
         st.caption(f"{numero(df['anio'].isna().sum())} sistemas no informan año "
                    "y no aparecen en este gráfico.")
 
@@ -330,6 +338,7 @@ def mostrar_conclusiones(datos, recurso):
     parte = region["beneficiarios"].max() / region["beneficiarios"].sum() * 100
     comites = (datos["administracion"] == "Comité").mean() * 100
     grande = region["mediana_arranques"].idxmax()
+    tamano = datos.groupby("administracion")["arranques"].median()
 
     st.subheader("Conclusiones a nivel nacional")
     st.markdown(f"""
@@ -342,6 +351,8 @@ def mostrar_conclusiones(datos, recurso):
   grande concentra el {numero(participacion_mayores(datos), 1)} % de los arranques.
 - **Tener más sistemas no significa tener sistemas grandes:** la región
   con la mediana más alta es {grande}, con {numero(region.loc[grande, 'mediana_arranques'])} arranques.
+- **Las cooperativas son pocas, pero más grandes:** su mediana es de
+  {numero(tamano['Cooperativa'])} arranques, frente a {numero(tamano['Comité'])} de los comités.
 """)
     st.subheader("Límites de los datos")
     st.markdown("""
